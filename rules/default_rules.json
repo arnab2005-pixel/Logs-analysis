@@ -1,0 +1,66 @@
+{
+  "rules": [
+    {
+      "rule_id": 1001,
+      "title": "Remote Interactive Logon (RDP)",
+      "event_id": 4624,
+      "provider_id": 1,
+      "logon_type": 10,
+      "status_code": "*",
+      "severity": "MEDIUM",
+      "type": "sigma"
+    },
+    {
+      "rule_id": 1002,
+      "title": "Brute Force Failed Logon Burst",
+      "event_id": 4625,
+      "provider_id": 1,
+      "logon_type": "*",
+      "status_code": "*",
+      "severity": "HIGH",
+      "type": "correlation",
+      "threshold": 5,
+      "window_sec": 60
+    },
+    {
+      "rule_id": 1003,
+      "title": "Special Privileges Assigned to New Logon",
+      "event_id": 4672,
+      "provider_id": 1,
+      "logon_type": "*",
+      "status_code": "*",
+      "severity": "LOW",
+      "type": "sigma"
+    },
+    {
+      "rule_id": 1004,
+      "title": "Process Creation",
+      "event_id": 4688,
+      "provider_id": "*",
+      "logon_type": "*",
+      "status_code": "*",
+      "severity": "INFO",
+      "type": "sigma"
+    },
+    {
+      "rule_id": 1005,
+      "title": "NTLM Credential Validation Wrong Password",
+      "event_id": 4776,
+      "provider_id": 1,
+      "logon_type": "*",
+      "status_code": "0xC000006A",
+      "severity": "MEDIUM",
+      "type": "sigma"
+    },
+    {
+      "rule_id": 1006,
+      "title": "New Windows Service Installed",
+      "event_id": 7045,
+      "provider_id": "*",
+      "logon_type": "*",
+      "status_code": "*",
+      "severity": "HIGH",
+      "type": "sigma"
+    }
+  ]
+}
