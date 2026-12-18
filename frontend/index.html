@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEC — High-Throughput Log Anomaly Engine Visualizer</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-dot" id="engineStatusDot"></div>
+      <div>
+        <h1>SEC Anomaly Engine</h1>
+        <p class="subtitle">Lock-Free SPSC Ring + SIMD/Sigma + Correlation + EWMA/Novelty Visualizer</p>
+      </div>
+    </div>
+    <div class="status-pill" id="engineStatusText">Checking engine...</div>
+  </header>
+
+  <main class="container">
+    <!-- Control Panel -->
+    <section class="panel controls-panel">
+      <div class="panel-header">
+        <h2>Run Engine</h2>
+        <span class="badge" id="runStateBadge">IDLE</span>
+      </div>
+
+      <div class="modes-grid">
+        <!-- Mode 1: Benchmark -->
+        <div class="mode-card">
+          <h3>1. Synthetic Benchmark</h3>
+          <p>Runs <code>sec.exe --benchmark</code> (1,000,000 events) to verify throughput, latency percentiles, and rule/anomaly detection.</p>
+          <button id="btnRunBench" class="btn btn-primary">Run 1M Event Benchmark</button>
+        </div>
+
+        <!-- Mode 2: EVTX -->
+        <div class="mode-card">
+          <h3>2. EVTX Log Analysis</h3>
+          <p>Memory-maps a Windows <code>.evtx</code> file via <code>sec.exe --evtx</code> and extracts matching alerts.</p>
+          <div class="input-row">
+            <select id="evtxSelect">
+              <option value="">-- Select Windows EVTX Log --</option>
+            </select>
+          </div>
+          <div class="input-row">
+            <input type="text" id="evtxPathInput" placeholder="Or enter full path to .evtx file..." />
+            <button id="btnRunEvtx" class="btn btn-secondary">Analyze</button>
+          </div>
+          <div class="input-row upload-row">
+            <label class="file-label">
+              <input type="file" id="evtxFileUpload" accept=".evtx" />
+              <span>Upload .evtx file</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Mode 3: Live ETW -->
+        <div class="mode-card">
+          <h3>3. Live ETW Stream</h3>
+          <p>Starts <code>sec.exe --live</code> for real-time Windows ETW ingestion. (Requires Admin for Security channel.)</p>
+          <div class="btn-group">
+            <button id="btnStartLive" class="btn btn-accent">Start Live ETW</button>
+            <button id="btnStopLive" class="btn btn-danger" disabled>Stop</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Events / Records</span>
+        <strong class="kpi-value" id="kpiEvents">—</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Throughput</span>
+        <strong class="kpi-value" id="kpiThroughput">—</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Latency (p50 / p99 / p99.9)</span>
+        <strong class="kpi-value kpi-small" id="kpiLatency">—</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Ring Drops</span>
+        <strong class="kpi-value" id="kpiDrops">—</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Alerts Emitted</span>
+        <strong class="kpi-value highlight" id="kpiAlerts">—</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Anomaly Score (Avg / Max)</span>
+        <strong class="kpi-value kpi-small" id="kpiScore">—</strong>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="charts-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Alerts by Severity</h2>
+        </div>
+        <div id="chartSeverity" class="bar-chart empty-msg">Run an analysis to view severity distribution.</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Alerts by Detector Type</h2>
+        </div>
+        <div id="chartDetector" class="bar-chart empty-msg">Run an analysis to view detector breakdown.</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Top Triggered Rules</h2>
+        </div>
+        <div id="chartRules" class="bar-chart empty-msg">Run an analysis to view triggered rules.</div>
+      </div>
+    </section>
+
+    <!-- Alerts Inspector -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Alert Inspector <span class="muted" id="alertsCountLabel">(0 alerts)</span></h2>
+        <div class="filters">
+          <select id="filterSeverity">
+            <option value="ALL">All Severities</option>
+            <option value="CRITICAL">CRITICAL</option>
+            <option value="HIGH">HIGH</option>
+            <option value="MEDIUM">MEDIUM</option>
+            <option value="LOW">LOW</option>
+            <option value="INFO">INFO</option>
+          </select>
+          <select id="filterDetector">
+            <option value="ALL">All Detectors</option>
+            <option value="SIGMA">SIGMA</option>
+            <option value="CORRELATION">CORRELATION</option>
+            <option value="EWMA_ZSCORE">EWMA_ZSCORE</option>
+            <option value="NOVELTY">NOVELTY</option>
+          </select>
+          <select id="filterRule">
+            <option value="ALL">All Rules</option>
+          </select>
+          <input type="text" id="filterSearch" placeholder="Search user, ip, cmd, status..." />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Severity</th>
+              <th>Detector</th>
+              <th>Rule</th>
+              <th>Event ID</th>
+              <th>Score</th>
+              <th>PID / TID</th>
+              <th>Status</th>
+              <th>User</th>
+              <th>IP</th>
+              <th>Command / Details</th>
+            </tr>
+          </thead>
+          <tbody id="alertsTableBody">
+            <tr><td colspan="10" class="empty-cell">No alerts loaded yet. Run Benchmark, EVTX, or Live mode above.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        <button id="btnPrevPage" class="btn btn-sm" disabled>Previous</button>
+        <span id="pageInfo">Page 1</span>
+        <button id="btnNextPage" class="btn btn-sm" disabled>Next</button>
+      </div>
+    </section>
+
+    <!-- Rules & Console Output -->
+    <section class="bottom-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Loaded Detection Rules (<code>rules/default_rules.json</code>)</h2>
+        </div>
+        <div id="rulesList" class="rules-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Engine Console Output</h2>
+        </div>
+        <pre id="consoleOutput" class="console-box">Waiting for execution...</pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
