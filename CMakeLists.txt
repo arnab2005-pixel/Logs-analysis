@@ -1,22 +1,22 @@
 cmake_minimum_required(VERSION 3.24)
-project(hayabusa_rt LANGUAGES CXX)
+project(sec LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_executable(hayabusa_rt
+add_executable(sec
     src/main.cpp
     src/etw_ingest.cpp
     src/evtx_mmap.cpp
     src/cold_sink.cpp
 )
 
-target_include_directories(hayabusa_rt PRIVATE
+target_include_directories(sec PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-target_compile_definitions(hayabusa_rt PRIVATE
+target_compile_definitions(sec PRIVATE
     WIN32_LEAN_AND_MEAN
     NOMINMAX
     UNICODE
@@ -24,7 +24,7 @@ target_compile_definitions(hayabusa_rt PRIVATE
 )
 
 if(MSVC)
-    target_compile_options(hayabusa_rt PRIVATE
+    target_compile_options(sec PRIVATE
         /std:c++20
         /O2
         /W4
@@ -32,7 +32,7 @@ if(MSVC)
         /EHsc
     )
 else()
-    target_compile_options(hayabusa_rt PRIVATE
+    target_compile_options(sec PRIVATE
         -std=c++20
         -O3
         -Wall
@@ -40,7 +40,7 @@ else()
     )
 endif()
 
-target_link_libraries(hayabusa_rt PRIVATE
+target_link_libraries(sec PRIVATE
     advapi32
     tdh
     kernel32

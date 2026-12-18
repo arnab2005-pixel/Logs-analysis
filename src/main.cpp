@@ -52,7 +52,7 @@ std::wstring utf8_to_wide(const std::string& s) {
 
 void print_usage() {
     std::printf(
-        "Usage: hayabusa_rt [--live | --evtx <path> | --benchmark] [--rules <path>] [--out <alerts.jsonl>]\n");
+        "Usage: sec [--live | --evtx <path> | --benchmark] [--rules <path>] [--out <alerts.jsonl>]\n");
 }
 
 }

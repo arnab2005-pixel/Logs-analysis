@@ -7,7 +7,7 @@ namespace hb {
 
 namespace {
 
-constexpr wchar_t kSessionName[] = L"HayabusaRTSession";
+constexpr wchar_t kSessionName[] = L"SecRTSession";
 
 constexpr GUID kKernelProcessGuid = {
     0x22FB2CD6, 0x0E7B, 0x422B, {0xA0, 0xC7, 0x2F, 0xAD, 0x1F, 0xD0, 0xE7, 0x16}
